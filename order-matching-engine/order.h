@@ -7,7 +7,7 @@ enum class OrderType {
 };
 
 enum class OrderSide {
-	BUY, 
+	BUY,
 	SELL,
 };
 
@@ -15,7 +15,7 @@ enum class OrderStatus {
 	OPEN,
 	PARTIALLY_FILLED,
 	FILLED,
-	CANCELED,
+	CANCELLED,
 };
 
 struct Order {
@@ -25,5 +25,10 @@ struct Order {
 	double price;
 	uint64_t quantityFilled;
 	OrderType type;
-	OrderSide side; 
+	OrderSide side;
+	OrderStatus status;
+
+	uint64_t quantityRemaining() const {
+		return quantity - quantityFilled;
+	}
 };
