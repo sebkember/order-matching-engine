@@ -22,23 +22,21 @@ public:
 
 	static OrderBook createDefault();
 
-	Fills submit(Order order);
+	Fills submit(Order& order);
 
 	void cancel(uint64_t orderId);
 	
 private:
 
-	Fills submitBid(Order& bidOrder);
-
-	Fills submitAsk(Order& askOrder);
+	Fills match(Order& order, OrderHeap& ownHeap, OrderHeap& oppositeHeap);
 
 	Fills fillIfPossible(Order& order, OrderHeap& oppositeHeap);
 
-	Fills fillMarketOrderIfPossible(Order& order, OrderHeap& oppositeHeap);
-
-	Fills fillLimitOrderIfPossible(Order& order, OrderHeap& oppositeHeap);
+	Fill fillWithCurrentMatch(Order& incoming, Order& sitting);
 
 	void clearCancelledOrders(OrderHeap& orders);
+
+	bool isLimitMatch(const Order& incoming, const Order& sitting) const;
 
 	std::unique_ptr<OrderHeap> asks_;
 	std::unique_ptr<OrderHeap> bids_;
