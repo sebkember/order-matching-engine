@@ -12,38 +12,32 @@ OrderBook OrderBook::createDefault() {
 	);
 }
 
-Fills OrderBook::submit(Order order) {
+Fills OrderBook::submit(Order& order) {
 
 	switch (order.side) {
 	case OrderSide::BUY:
-		return submitBid(order);
+		return match(order, *bids_, *asks_);
 
 	case OrderSide::SELL:
-		return submitAsk(order);
-
+		return match(order, *asks_, *bids_);
 	}
 }
 
-Fills OrderBook::submitBid(Order& bid) {
-	clearCancelledOrders(*asks_);
+Fills OrderBook::match(Order& order, OrderHeap& ownHeap, OrderHeap& oppositeHeap) {
+	clearCancelledOrders(oppositeHeap);
 
-	Fills fills = fillIfPossible(bid, *asks_);
+	Fills fills = fillIfPossible(order, oppositeHeap);
 
-	if (bid.status != OrderStatus::FILLED) {
-		bids_->push(bid);
+	if (order.status != OrderStatus::FILLED && order.status != OrderStatus::CANCELLED) {
+		switch (order.type) {
+		case OrderType::LIMIT:
+			ownHeap.push(order);
+			break;
+		case OrderType::MARKET:
+			order.status = OrderStatus::CANCELLED;
+			break;
+		}
 	}
-	return fills;
-}
-
-Fills OrderBook::submitAsk(Order& ask) {
-	clearCancelledOrders(*bids_);
-
-	Fills fills = fillIfPossible(ask, *bids_);
-
-	if (ask.status != OrderStatus::FILLED) {
-		asks_->push(ask);
-	}
-
 	return fills;
 }
 
@@ -55,47 +49,25 @@ void OrderBook::clearCancelledOrders(OrderHeap& heap) {
 }
 
 Fills OrderBook::fillIfPossible(Order& order, OrderHeap& oppositeHeap) {
-	switch (order.type) {
-	case OrderType::MARKET:
-		return fillMarketOrderIfPossible(order, oppositeHeap);
-
-	case OrderType::LIMIT:
-		return fillLimitOrderIfPossible(order, oppositeHeap);
-	}
-}
-
-Fills OrderBook::fillMarketOrderIfPossible(Order& order, OrderHeap& oppositeHeap) {
-	// TODO: Check whether resting orders are market/limit
 	Fills fills = {};
 
-	while (!oppositeHeap.empty() && order.status != OrderStatus::FILLED) {
+	while (!oppositeHeap.empty() && order.quantityRemaining() > 0) {
 		Order bestMatch = oppositeHeap.top();
+
+		if (order.type == OrderType::LIMIT && !isLimitMatch(order, bestMatch)) {
+			// There will be no better orders in the heap so exit 
+			break;
+		}
 		oppositeHeap.pop();
 
-		uint64_t quantityFilled;
-
-		if (bestMatch.quantityRemaining() <= order.quantityRemaining()) {
-			quantityFilled = bestMatch.quantityRemaining();
-
-			order.quantityFilled += quantityFilled;
-			bestMatch.quantityFilled += quantityFilled;
-		}
-		else {
-			quantityFilled = order.quantityRemaining();
-
-			bestMatch.quantityFilled += quantityFilled;
-			order.quantityFilled += quantityFilled;
-		}
-
-		fills.push_back(Fill{ bestMatch.id, bestMatch.price, quantityFilled });
-
-		order.status = OrderStatus::PARTIALLY_FILLED;
-		bestMatch.status = OrderStatus::PARTIALLY_FILLED;
+		Fill fill = fillWithCurrentMatch(order, bestMatch);
+		fills.push_back(fill);
 
 		if (bestMatch.quantityRemaining() == 0) {
 			bestMatch.status = OrderStatus::FILLED;
 		}
 		else {
+			// TODO: Change this (inefficient)
 			oppositeHeap.push(bestMatch);
 		}
 
@@ -103,11 +75,39 @@ Fills OrderBook::fillMarketOrderIfPossible(Order& order, OrderHeap& oppositeHeap
 			order.status = OrderStatus::FILLED;
 		}
 	}
+
 	return fills;
 }
 
-Fills OrderBook::fillLimitOrderIfPossible(Order& order, OrderHeap& oppositeHeap) {
-	return {};
+Fill OrderBook::fillWithCurrentMatch(Order& incoming, Order& sitting) {
+	uint64_t quantityFilled;
+
+	if (sitting.quantityRemaining() <= incoming.quantityRemaining()) {
+		quantityFilled = sitting.quantityRemaining();
+
+		incoming.quantityFilled += quantityFilled;
+		sitting.quantityFilled += quantityFilled;
+	}
+	else {
+		quantityFilled = incoming.quantityRemaining();
+
+		sitting.quantityFilled += quantityFilled;
+		incoming.quantityFilled += quantityFilled;
+	}
+
+	incoming.status = OrderStatus::PARTIALLY_FILLED;
+	sitting.status = OrderStatus::PARTIALLY_FILLED;
+
+	return Fill{ sitting.id, sitting.price, quantityFilled };
+}
+
+bool OrderBook::isLimitMatch(const Order& incoming, const Order& sitting) const {
+	switch (incoming.side) {
+	case OrderSide::BUY:
+		return incoming.price >= sitting.price;
+	case OrderSide::SELL:
+		return incoming.price <= sitting.price;
+	}
 }
 
 
