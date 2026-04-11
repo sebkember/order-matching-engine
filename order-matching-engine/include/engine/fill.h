@@ -1,0 +1,22 @@
+#pragma once
+#include <cstdint>
+#include <spdlog/fmt/bundled/format.h>
+
+struct Fill {
+	uint64_t orderId;
+	double price;
+	uint64_t quantity;
+	bool exhausted;
+};
+
+template <>
+struct fmt::formatter<Fill> {
+	constexpr auto parse(format_parse_context& ctx) { return ctx.begin(); }
+
+	template <typename FormatContext>
+	auto format(const Fill& fill, FormatContext& ctx) const {
+		return fmt::format_to(ctx.out(),
+			" Order ID: {}\n Price: {:.2f}\n Quantity: {}\n Exhausted: {}\n",
+			fill.orderId, fill.price, fill.quantity, fill.exhausted);
+	}
+};
