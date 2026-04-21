@@ -2,6 +2,7 @@
 #include "tcp_connection.h"
 #include "engine/order.h"
 #include "engine/matching_engine.h"
+#include "invalid_json_exception.h"
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
@@ -15,9 +16,11 @@ private:
 	MatchingEngine* engine_;
 	TcpConnection* connection_;
 
-	Order serialiseOrder(const json& data);
+	Order deserialiseOrder(const json& data) const;
 
-	OrderType orderTypeFromString(const std::string& string);
+	OrderType orderTypeFromString(const std::string& string) const;
 
-	OrderSide orderSideFromString(const std::string& string);
+	OrderSide orderSideFromString(const std::string& string) const;
+
+	void validate(const json& data) const;
 };
