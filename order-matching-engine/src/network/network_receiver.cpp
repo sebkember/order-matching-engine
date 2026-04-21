@@ -4,25 +4,26 @@ NetworkReceiver::NetworkReceiver(MatchingEngine* engine, TcpConnection* connecti
 	engine_(engine), connection_(connection) { }
 
 void NetworkReceiver::run() {
-	// This blocks the thread until the message has been received
-	std::string rawData = connection_->receive();
+	while (true) {
+		// TODO: Try-catch here
+		// This blocks the thread until the message has been received
+		std::string rawData = connection_->receive();
 
-	json data = json::parse(rawData);
+		json data = json::parse(rawData);
 
-	if (!data.contains("type")) {
-		throw;
-	}
+		validate(data);
 
-	if (data["type"].get<std::string>() == "order") {
-		Order order = serialiseOrder(data);
-		engine_->process(order);
-	}
-	else {
-		throw;
+		if (data["type"].get<std::string>() == "order") {
+			Order order = deserialiseOrder(data);
+			engine_->process(order);
+		}
+		else {
+			throw;
+		}
 	}
 }
 
-Order NetworkReceiver::serialiseOrder(const json& data) {
+Order NetworkReceiver::deserialiseOrder(const json& data) const {
 	time_t timeSinceEpoch = std::time(0);
 	try {
 		return Order{
@@ -41,7 +42,7 @@ Order NetworkReceiver::serialiseOrder(const json& data) {
 	}
 }
 
-OrderType NetworkReceiver::orderTypeFromString(const std::string& string) {
+OrderType NetworkReceiver::orderTypeFromString(const std::string& string) const {
 	if (string == "limit") {
 		return OrderType::LIMIT;
 	}
@@ -53,7 +54,7 @@ OrderType NetworkReceiver::orderTypeFromString(const std::string& string) {
 	}
 }
 
-OrderSide NetworkReceiver::orderSideFromString(const std::string& string) {
+OrderSide NetworkReceiver::orderSideFromString(const std::string& string) const {
 	if (string == "buy") {
 		return OrderSide::BUY;
 	}
@@ -62,6 +63,19 @@ OrderSide NetworkReceiver::orderSideFromString(const std::string& string) {
 	}
 	else {
 		throw;
+	}
+}
+
+void NetworkReceiver::validate(const json& data) const {
+	if (!data.contains("type") || !data.contains("data")) {
+		throw InvalidJsonException("Invalid JSON format");
+	}
+	if (data["type"].get<std::string>() != "order") {
+		throw InvalidJsonException("Invalid JSON format");
+	}
+	json orderData = data["data"];
+	if (!orderData.contains("quantity") || !orderData.contains("price") || !orderData.contains("type") || !orderData.contains("side")) {
+		throw InvalidJsonException("Invalid JSON format");
 	}
 }
 
