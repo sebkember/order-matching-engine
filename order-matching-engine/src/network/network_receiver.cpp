@@ -1,0 +1,67 @@
+#include "network/network_receiver.h"
+
+NetworkReceiver::NetworkReceiver(MatchingEngine* engine, TcpConnection* connection) :
+	engine_(engine), connection_(connection) { }
+
+void NetworkReceiver::run() {
+	// This blocks the thread until the message has been received
+	std::string rawData = connection_->receive();
+
+	json data = json::parse(rawData);
+
+	if (!data.contains("type")) {
+		throw;
+	}
+
+	if (data["type"].get<std::string>() == "order") {
+		Order order = serialiseOrder(data);
+		engine_->process(order);
+	}
+	else {
+		throw;
+	}
+}
+
+Order NetworkReceiver::serialiseOrder(const json& data) {
+	time_t timeSinceEpoch = std::time(0);
+	try {
+		return Order{
+			0, // Placeholder - id is generated inside matching engine
+			timeSinceEpoch,
+			data["data"]["quantity"].get<uint64_t>(),
+			data["data"]["price"].get<double>(),
+			0,
+			orderTypeFromString(data["data"]["type"].get<std::string>()),
+			orderSideFromString(data["data"]["side"].get<std::string>()),
+			OrderStatus::OPEN,
+		};
+	} catch (const json::parse_error& e) {
+		// TODO: Log parse error'
+		std::cout << "Parse error" << e.what();
+	}
+}
+
+OrderType NetworkReceiver::orderTypeFromString(const std::string& string) {
+	if (string == "limit") {
+		return OrderType::LIMIT;
+	}
+	else if (string == "market") {
+		return OrderType::MARKET;
+	}
+	else {
+		throw;
+	}
+}
+
+OrderSide NetworkReceiver::orderSideFromString(const std::string& string) {
+	if (string == "buy") {
+		return OrderSide::BUY;
+	}
+	else if (string == "sell") {
+		return OrderSide::SELL;
+	}
+	else {
+		throw;
+	}
+}
+
