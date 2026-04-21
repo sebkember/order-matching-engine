@@ -3,10 +3,11 @@
 #include <spdlog/fmt/bundled/format.h>
 
 struct Fill {
-	uint64_t orderId;
+	uint64_t takerOrderId;
+	uint64_t makerOrderId;
 	double price;
 	uint64_t quantity;
-	bool exhausted;
+	bool isMakerExhausted;
 };
 
 template <>
@@ -17,6 +18,6 @@ struct fmt::formatter<Fill> {
 	auto format(const Fill& fill, FormatContext& ctx) const {
 		return fmt::format_to(ctx.out(),
 			" Order ID: {}\n Price: {:.2f}\n Quantity: {}\n Exhausted: {}\n",
-			fill.orderId, fill.price, fill.quantity, fill.exhausted);
+			fill.makerOrderId, fill.price, fill.quantity, fill.isMakerExhausted);
 	}
 };
