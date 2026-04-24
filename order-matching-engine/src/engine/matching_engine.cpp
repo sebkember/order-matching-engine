@@ -17,6 +17,7 @@ void MatchingEngine::process(Order order) {
 		notifyOrderRejected(order, e.what());
 		return;
 	}
+	order.id = orderId_++;
 
 	notifyOrderAccepted(order);
 
