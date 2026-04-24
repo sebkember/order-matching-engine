@@ -100,7 +100,7 @@ Fill OrderBook::fillWithCurrentMatch(Order& incoming, Order& sitting) {
 	incoming.status = OrderStatus::PARTIALLY_FILLED;
 	sitting.status = OrderStatus::PARTIALLY_FILLED;
 
-	return Fill{ sitting.id, sitting.price, quantityFilled, isSittingOrderExhausted };
+	return Fill{ incoming.id, sitting.id, sitting.price, quantityFilled, isSittingOrderExhausted };
 }
 
 bool OrderBook::isLimitMatch(const Order& incoming, const Order& sitting) const {
