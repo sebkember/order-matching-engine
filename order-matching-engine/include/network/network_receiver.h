@@ -4,6 +4,7 @@
 #include "engine/matching_engine.h"
 #include "invalid_json_exception.h"
 #include <nlohmann/json.hpp>
+#include <spdlog/spdlog.h>
 
 using json = nlohmann::json;
 
