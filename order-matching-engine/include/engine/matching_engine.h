@@ -30,4 +30,6 @@ private:
 	OrderBook orderBook_;
 
 	std::vector<Listener*> listeners_;
+
+	uint64_t orderId_ = 0;
 };
