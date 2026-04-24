@@ -37,8 +37,8 @@ Order NetworkReceiver::deserialiseOrder(const json& data) const {
 			OrderStatus::OPEN,
 		};
 	} catch (const json::parse_error& e) {
-		// TODO: Log parse error'
-		std::cout << "Parse error" << e.what();
+		spdlog::log(spdlog::level::err, "Failed to parse JSON: {}", e.what());
+		throw;
 	}
 }
 
