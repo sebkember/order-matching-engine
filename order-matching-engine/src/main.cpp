@@ -4,6 +4,9 @@
 #include "engine/order_book.h"
 #include "engine/matching_engine.h"
 #include "logging/logging_listener.h"
+#include "network/network_listener.h"
+#include "network/tcp_connection.h"
+#include "network/network_receiver.h"
 
 const int NUMBER_OF_ORDERS = 3;
 const double MIN_PRICE = 100.0;
@@ -40,14 +43,33 @@ void testMatchingEngineWithLargeNumberOfOrders() {
 	std::unique_ptr<Listener> testListener = std::make_unique<LoggingListener>();
 	engine.addListener(testListener.get());	
 
+	/*
 	for (uint64_t i = 0; i < NUMBER_OF_ORDERS; i++) {
 		engine.process({ i + NUMBER_OF_ORDERS, i, qDist(gen), pDist(re), 0, OrderType::LIMIT, OrderSide::BUY, OrderStatus::OPEN });
 		engine.process({ i, i, qDist(gen), pDist(re), 0, OrderType::LIMIT, OrderSide::SELL, OrderStatus::OPEN});
-	}
+	}*/
+}
+
+void testNetwork() {
+	asio::io_context io_context;
+	spdlog::log(spdlog::level::info, "Setting up TCP connection...");
+	TcpConnection connection(io_context);
+	spdlog::log(spdlog::level::info, "TCP connection established.");
+	MatchingEngine engine = MatchingEngine();
+	NetworkReceiver receiver = NetworkReceiver(&engine, &connection);
+	NetworkListener networkListener = NetworkListener(&connection);
+	LoggingListener loggingListener = LoggingListener();
+	engine.addListener(&networkListener);
+	engine.addListener(&loggingListener);
+	spdlog::log(spdlog::level::info, "Starting network receiver...");
+	receiver.run();
+
 }
 
 int main() {
-	testMatchingEngineWithLargeNumberOfOrders();
-	spdlog::shutdown();
+	// testMatchingEngineWithLargeNumberOfOrders();
+	// auto start = std::chrono::system_clock::now().time_since_epoch();
+	// spdlog::shutdown();
+	testNetwork();
 	return 0;
 }
