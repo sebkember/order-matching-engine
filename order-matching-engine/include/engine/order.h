@@ -70,7 +70,7 @@ struct fmt::formatter<Order> {
 	template <typename FormatContext>
 	auto format(const Order& order, FormatContext& ctx) const {
 		return fmt::format_to(ctx.out(),
-			" Order ID: {}\n Timestamp: {}\n Price: {:.2f}\n Quantity: {}\n		Quantity filled: {}\n Type: {}\n Side: {}\n Status: {}\n",
+			" Order ID: {}\n Timestamp: {}\n Price: {:.2f}\n Quantity: {}\n	Quantity filled: {}\n Type: {}\n Side: {}\n Status: {}\n",
 			order.id, order.timestamp, order.price, order.quantity, order.quantityFilled, order.type, order.side, order.status);
 	}
 };

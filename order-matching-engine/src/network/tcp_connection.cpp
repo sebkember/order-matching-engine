@@ -20,6 +20,7 @@ void TcpConnection::send(const std::string& message) {
 
 std::string TcpConnection::receive() {
 	try {
+		// TODO: Put as instance variable
 		asio::streambuf buffer;
 		asio::read_until(socket_, buffer, "\n");
 		std::istream stream(&buffer);
