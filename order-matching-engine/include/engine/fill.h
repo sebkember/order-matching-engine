@@ -1,11 +1,12 @@
 #pragma once
+#include "price.h"
 #include <cstdint>
 #include <spdlog/fmt/bundled/format.h>
 
 struct Fill {
 	uint64_t takerOrderId;
 	uint64_t makerOrderId;
-	double price;
+	Price price;
 	uint64_t quantity;
 	bool isMakerExhausted;
 };
@@ -18,6 +19,6 @@ struct fmt::formatter<Fill> {
 	auto format(const Fill& fill, FormatContext& ctx) const {
 		return fmt::format_to(ctx.out(),
 			" Order ID: {}\n Price: {:.2f}\n Quantity: {}\n Exhausted: {}\n",
-			fill.makerOrderId, fill.price, fill.quantity, fill.isMakerExhausted);
+			fill.makerOrderId, toDollars(fill.price), fill.quantity, fill.isMakerExhausted);
 	}
 };

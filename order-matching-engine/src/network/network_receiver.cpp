@@ -30,7 +30,7 @@ Order NetworkReceiver::deserialiseOrder(const json& data) const {
 			0, // Placeholder - id is generated inside matching engine
 			timeSinceEpoch,
 			data["data"]["quantity"].get<uint64_t>(),
-			data["data"]["price"].get<double>(),
+			data["data"]["price"].get<Price>(),
 			0,
 			orderTypeFromString(data["data"]["type"].get<std::string>()),
 			orderSideFromString(data["data"]["side"].get<std::string>()),
@@ -76,6 +76,14 @@ void NetworkReceiver::validate(const json& data) const {
 	json orderData = data["data"];
 	if (!orderData.contains("quantity") || !orderData.contains("price") || !orderData.contains("type") || !orderData.contains("side")) {
 		throw InvalidJsonException("Invalid JSON format");
+	}
+
+	if (!orderData["price"].is_number_integer()) {
+		throw InvalidJsonException("Price must be in integer units");
+	}
+
+	if (!orderData["quantity"].is_number_integer() || !orderData["quantity"].is_number_unsigned()) {
+		throw InvalidJsonException("Quantity must be a non-negative integer");
 	}
 }
 

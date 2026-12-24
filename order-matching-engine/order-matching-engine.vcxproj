@@ -105,6 +105,7 @@ java -Dsbe.output.dir="$(ProjectDir)include\generated" -Dsbe.target.language=Cpp
     <ClInclude Include="include\engine\matching_engine.h" />
     <ClInclude Include="include\engine\order.h" />
     <ClInclude Include="include\engine\order_book.h" />
+    <ClInclude Include="include\engine\price.h" />
     <ClInclude Include="include\engine\priority_queue_heap.h" />
     <ClInclude Include="include\logging\logging_listener.h" />
     <ClInclude Include="include\network\invalid_json_exception.h" />

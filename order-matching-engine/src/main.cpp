@@ -17,16 +17,15 @@ const uint64_t MAX_QUANTITY = 200;
 void testOrderBook() {
 	OrderBook orderBook = OrderBook::createDefault();
 
-	Order o1 = { 0, 0, 50, 6.0, 0, OrderType::LIMIT, OrderSide::SELL, OrderStatus::OPEN };
-	Order o2 = { 1, 0, 25, 5.0, 0, OrderType::LIMIT, OrderSide::BUY, OrderStatus::OPEN };
-	Order o3 = { 2, 0, 25, 5.0, 0, OrderType::MARKET, OrderSide::BUY, OrderStatus::OPEN };
-	Order o4 = { 3, 0, 25, 5.0, 0, OrderType::MARKET, OrderSide::BUY, OrderStatus::OPEN };
+	Order o1 = { 0, 0, 50, 60000, 0, OrderType::LIMIT, OrderSide::SELL, OrderStatus::OPEN };
+	Order o2 = { 1, 0, 25, 50000, 0, OrderType::LIMIT, OrderSide::BUY, OrderStatus::OPEN };
+	Order o3 = { 2, 0, 25, 50000, 0, OrderType::MARKET, OrderSide::BUY, OrderStatus::OPEN };
+	Order o4 = { 3, 0, 25, 50000, 0, OrderType::MARKET, OrderSide::BUY, OrderStatus::OPEN };
 
 	Fills f1 = orderBook.submit(o1);
 	Fills f2 = orderBook.submit(o2);
 	Fills f3 = orderBook.submit(o3);
 	Fills f4 = orderBook.submit(o4);
-
 }
 
 void testMatchingEngineWithLargeNumberOfOrders() {

@@ -34,8 +34,12 @@ void MatchingEngine::validateOrder(const Order& order) const {
 		throw InvalidOrderException("Order quantity must be positive");
 	}
 
-	if (order.price <= 0.0) {
+	if (order.price <= 0) {
 		throw InvalidOrderException("Order price must be positive");
+	}
+
+	if (order.price % TICK_SIZE != 0) {
+		throw InvalidOrderException("Order price must be a multiple of tick size");
 	}
 }
 

@@ -1,6 +1,6 @@
 #pragma once
+#include "price.h"
 #include <cstdint>
-#include <string_view>
 #include <iostream>
 #include <spdlog/fmt/fmt.h>
 
@@ -25,7 +25,7 @@ struct Order {
 	uint64_t id;
 	time_t timestamp;
 	uint64_t quantity;
-	double price;
+	Price price;
 	uint64_t quantityFilled;
 	OrderType type;
 	OrderSide side;
@@ -71,7 +71,7 @@ struct fmt::formatter<Order> {
 	auto format(const Order& order, FormatContext& ctx) const {
 		return fmt::format_to(ctx.out(),
 			" Order ID: {}\n Timestamp: {}\n Price: {:.2f}\n Quantity: {}\n	Quantity filled: {}\n Type: {}\n Side: {}\n Status: {}\n",
-			order.id, order.timestamp, order.price, order.quantity, order.quantityFilled, order.type, order.side, order.status);
+			order.id, order.timestamp, toDollars(order.price), order.quantity, order.quantityFilled, order.type, order.side, order.status);
 	}
 };
 
